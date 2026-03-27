@@ -1,0 +1,998 @@
+{
+  "name": "CalorAI Primary Task",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -896,
+        -432
+      ],
+      "id": "33e92eec-0d09-40a1-9965-10d75921c42d",
+      "name": "Telegram Trigger",
+      "webhookId": "520750a6-dea4-4785-a5c8-3a9974f6b2c3",
+      "credentials": {
+        "telegramApi": {
+          "id": "9QVLQ0sPyA9knR1Z",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://statsigapi.net/v1/check_gate",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "STATSIG-API-KEY",
+              "value": "secret-rjY5KN29hIG5LkLg0s1TGJL08fRMXUyXMALtsYkYgdD"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"user\": {\n    \"userID\": \"user123\"\n  },\n  \"gateName\": \"telegram_onboarding_test123\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -672,
+        -432
+      ],
+      "id": "81a3bb2e-430b-4b6e-87b8-46275f2a7f3a",
+      "name": "Setup Statsig Account"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c24ee9b6-a8fe-4d3f-bcdc-f9bb6b7d3963",
+              "name": "group",
+              "value": "={{$json.value ? 'test' : 'control'}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -448,
+        -432
+      ],
+      "id": "a8a45468-a444-4d5d-8630-de5928eee262",
+      "name": "Extract Group"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0d9ba5e1-4a04-4a58-b927-64ae7fb4b84f",
+              "leftValue": "={{ $json.group }}",
+              "rightValue": "control",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -16,
+        -432
+      ],
+      "id": "b5dac93b-ab8d-4c93-bf71-1d99cf401bc1",
+      "name": "Deciding where to respond"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "Welcome 👋 This is a simple experience.",
+        "additionalFields": {
+          "disable_notification": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        208,
+        -528
+      ],
+      "id": "a652a789-5fca-4b78-b995-20bd803caccb",
+      "name": "Simple Message for Control User",
+      "webhookId": "d4b4bcf9-5709-4e28-95be-ba54e82125b9",
+      "credentials": {
+        "telegramApi": {
+          "id": "9QVLQ0sPyA9knR1Z",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "Welcome! 👋 Let’s get started.",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_notification": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -848,
+        -192
+      ],
+      "id": "0f696886-2f14-4b09-ba67-a074db6dabd4",
+      "name": "Stage Message for Test User",
+      "webhookId": "d4b4bcf9-5709-4e28-95be-ba54e82125b9",
+      "credentials": {
+        "telegramApi": {
+          "id": "9QVLQ0sPyA9knR1Z",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -432,
+        -192
+      ],
+      "id": "9f7b0c74-e16b-4f37-807e-288d626cc20e",
+      "name": "Wait",
+      "webhookId": "79ef9009-e8b7-47d5-aaa3-80808440e711"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "What do you need help with? 1. SEO 2. Automation 3. AI tools",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_notification": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -256,
+        -192
+      ],
+      "id": "6082b026-3aae-4be0-9b63-c6c85e85f1cf",
+      "name": "Stage Message for Test User1",
+      "webhookId": "d4b4bcf9-5709-4e28-95be-ba54e82125b9",
+      "credentials": {
+        "telegramApi": {
+          "id": "9QVLQ0sPyA9knR1Z",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 2
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -848,
+        96
+      ],
+      "id": "9f0f6c4a-0169-4864-a99c-5ee3311860b9",
+      "name": "Wait1",
+      "webhookId": "79ef9009-e8b7-47d5-aaa3-80808440e711"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "Awesome 🎉 You’re all set!",
+        "additionalFields": {
+          "appendAttribution": false,
+          "disable_notification": false
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -448,
+        96
+      ],
+      "id": "5d018872-461b-493b-a0ba-32d7d280c7d7",
+      "name": "Stage Message for Test User2",
+      "webhookId": "d4b4bcf9-5709-4e28-95be-ba54e82125b9",
+      "credentials": {
+        "telegramApi": {
+          "id": "9QVLQ0sPyA9knR1Z",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ",
+          "mode": "list",
+          "cachedResultName": "TelegramEventLogging",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{$now}}",
+            "user_id": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+            "group": "={{ $json.group }}",
+            "event": "assignment",
+            "step": "0"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "group",
+              "displayName": "group",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "event",
+              "displayName": "event",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "step",
+              "displayName": "step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -240,
+        -432
+      ],
+      "id": "efac1f16-ea4a-4f66-8c16-ff2ac08a28ab",
+      "name": "Creating Log",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6t5GVejpDse5DBc5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ",
+          "mode": "list",
+          "cachedResultName": "TelegramEventLogging",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{$now}}",
+            "user_id": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+            "group": "={{ $('Extract Group').item.json.group }}",
+            "event": "onboarding_step_1",
+            "step": "1"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "group",
+              "displayName": "group",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "event",
+              "displayName": "event",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "step",
+              "displayName": "step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -608,
+        -192
+      ],
+      "id": "20e4d6cf-027a-42eb-bdb6-bcb94051984c",
+      "name": "Creating Log first event",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6t5GVejpDse5DBc5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ",
+          "mode": "list",
+          "cachedResultName": "TelegramEventLogging",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{$now}}",
+            "user_id": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+            "group": "={{ $('Extract Group').item.json.group }}",
+            "event": "onboarding_step_2",
+            "step": "2"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "group",
+              "displayName": "group",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "event",
+              "displayName": "event",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "step",
+              "displayName": "step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -16,
+        -192
+      ],
+      "id": "a2697be0-daec-44ba-ad6a-eeee65c8ac74",
+      "name": "Creating Log second event",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6t5GVejpDse5DBc5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ",
+          "mode": "list",
+          "cachedResultName": "TelegramEventLogging",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{$now}}",
+            "user_id": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+            "group": "={{ $('Extract Group').item.json.group }}",
+            "event": "onboarding_completed",
+            "step": "1"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "group",
+              "displayName": "group",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "event",
+              "displayName": "event",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "step",
+              "displayName": "step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        416,
+        -528
+      ],
+      "id": "769039bc-79df-4ed9-af72-54208f9e9cc6",
+      "name": "Creating Log for control event",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6t5GVejpDse5DBc5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ",
+          "mode": "list",
+          "cachedResultName": "TelegramEventLogging",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{$now}}",
+            "user_id": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+            "group": "={{ $('Extract Group').item.json.group }}",
+            "event": "onboarding_step_3",
+            "step": "3"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "group",
+              "displayName": "group",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "event",
+              "displayName": "event",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "step",
+              "displayName": "step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -624,
+        96
+      ],
+      "id": "6d3e698c-eb85-4a20-b0a0-57b0bdc77246",
+      "name": "Creating Log third event1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6t5GVejpDse5DBc5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ",
+          "mode": "list",
+          "cachedResultName": "TelegramEventLogging",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "timestamp": "={{$now}}",
+            "user_id": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+            "group": "={{ $('Extract Group').item.json.group }}",
+            "event": "onboarding_completed",
+            "step": "3"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "timestamp",
+              "displayName": "timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "group",
+              "displayName": "group",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "event",
+              "displayName": "event",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "step",
+              "displayName": "step",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -224,
+        96
+      ],
+      "id": "5c71a6bd-94a6-4490-916c-8dd894c314e6",
+      "name": "Creating Log final event",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6t5GVejpDse5DBc5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## What this assignment is REALLY doing\n\n\n**Splits users into 2 groups (A/B testing)\nSends different experiences\nTracks everything (data)\nDefines how you’ll judge success**",
+        "height": 768,
+        "width": 1936
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1184,
+        -592
+      ],
+      "id": "20d25243-13eb-4a0a-9564-6d4a0d193724",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Setup Statsig Account",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Setup Statsig Account": {
+      "main": [
+        [
+          {
+            "node": "Extract Group",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract Group": {
+      "main": [
+        [
+          {
+            "node": "Creating Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deciding where to respond": {
+      "main": [
+        [
+          {
+            "node": "Simple Message for Control User",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Stage Message for Test User",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stage Message for Test User": {
+      "main": [
+        [
+          {
+            "node": "Creating Log first event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stage Message for Test User1": {
+      "main": [
+        [
+          {
+            "node": "Creating Log second event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Stage Message for Test User1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stage Message for Test User2": {
+      "main": [
+        [
+          {
+            "node": "Creating Log final event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Creating Log third event1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Creating Log": {
+      "main": [
+        [
+          {
+            "node": "Deciding where to respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Creating Log first event": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Creating Log second event": {
+      "main": [
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Message for Control User": {
+      "main": [
+        [
+          {
+            "node": "Creating Log for control event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Creating Log third event1": {
+      "main": [
+        [
+          {
+            "node": "Stage Message for Test User2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "8fbdc0a5-4570-4e7c-8d12-9efcd1ec58dc",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "314e38bebfc6c89b677cc85b6350e92ca8e8a15233e00843f74b9a55466bc877"
+  },
+  "id": "hBy4pbqutJlD9vKX",
+  "tags": []
+}

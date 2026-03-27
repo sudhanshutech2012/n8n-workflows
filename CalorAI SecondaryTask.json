@@ -1,0 +1,938 @@
+{
+  "name": "CalorAI SecondaryTask",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -512,
+        -32
+      ],
+      "id": "517e7f18-cb7e-4cd3-99db-2c9598338135",
+      "name": "Telegram Trigger",
+      "webhookId": "520750a6-dea4-4785-a5c8-3a9974f6b2c3",
+      "credentials": {
+        "telegramApi": {
+          "id": "9QVLQ0sPyA9knR1Z",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/log",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    },
+                    "id": "2750adf9-e724-4f6e-8ee1-db500553a2fd"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "log"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "96065c65-beba-4dba-9e79-ba55331ba687",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/view",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "view"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "7ce0b33d-106d-4b68-96b6-5866b111d4e6",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "=/delete",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "delete"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "077e1b12-22e7-4131-a0db-738ab21ad544",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "/edit",
+                    "operator": {
+                      "type": "string",
+                      "operation": "startsWith"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "edit"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -288,
+        -64
+      ],
+      "id": "b6610c76-b9c3-48bd-ab96-6827bec94bf8",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "992a5905-9d64-43e7-bbd2-07c17471f4f5",
+              "name": "user_id",
+              "value": "={{ $json.message.from.id }}",
+              "type": "number"
+            },
+            {
+              "id": "5a3f200b-03e7-40db-bf24-96c6a3d2689a",
+              "name": "text",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            },
+            {
+              "id": "7ca49e3c-71cc-4b08-9f32-4eead848bd19",
+              "name": "date",
+              "value": "={{ $now}} }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -64,
+        -464
+      ],
+      "id": "14bb7073-d8fa-4073-857b-b9e36f1e1e45",
+      "name": "Setup Fields to store"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2f8fe9a7-c5cb-4b77-a3fb-6499a66e9b31",
+              "name": "meal_text",
+              "value": "={{ $json.text.split(\" \").slice(2).join(\" \") }}",
+              "type": "string"
+            },
+            {
+              "id": "f95b4de3-010d-4b02-af82-9bf2970318fc",
+              "name": "meal_type",
+              "value": "={{$json.text.split(\" \")[1]}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        160,
+        -464
+      ],
+      "id": "ff9d95c3-a8bb-4e6f-9406-e2a557bd3ad4",
+      "name": "Spiliting out"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ",
+          "mode": "list",
+          "cachedResultName": "TelegramEventLogging",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 118108558,
+          "mode": "list",
+          "cachedResultName": "Meals",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ/edit#gid=118108558"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "meal_text": "={{ $('Spiliting out').item.json.meal_type }}",
+            "meal_type": "={{ $('Spiliting out').item.json.meal_text }}",
+            "user_id": "={{ $('Setup Fields to store').item.json.user_id }}",
+            "date": "={{ $('Setup Fields to store').item.json.date }}",
+            "id": "={{ $json.id }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "meal_type",
+              "displayName": "meal_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "meal_text",
+              "displayName": "meal_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        832,
+        -464
+      ],
+      "id": "e02b3581-0d8f-44f5-a158-628054e704c7",
+      "name": "Storing Data",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6t5GVejpDse5DBc5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "Meal successfully logged",
+        "additionalFields": {
+          "disable_notification": true
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1056,
+        -464
+      ],
+      "id": "3d91289b-1811-43c7-b955-6f3d4e421b94",
+      "name": "Send a text message",
+      "webhookId": "24b18b09-e47d-4943-8b9d-7f8185d8210e",
+      "credentials": {
+        "telegramApi": {
+          "id": "9QVLQ0sPyA9knR1Z",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ",
+          "mode": "list",
+          "cachedResultName": "TelegramEventLogging",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 118108558,
+          "mode": "list",
+          "cachedResultName": "Meals",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ/edit#gid=118108558"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "user_id",
+              "lookupValue": "={{ $('Telegram Trigger').item.json.message.from.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -64,
+        -192
+      ],
+      "id": "f32c53da-fc3c-4f80-a8a9-f4a33bd736ac",
+      "name": "Get details",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6t5GVejpDse5DBc5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "let meals = items.map((item, index) => {\n  return `${index + 1}. ${item.json.meal_type}: ${item.json.meal_text}`;\n});\n\nreturn [{\n  json: {\n    text: \"Your meals today:\\n\" + meals.join(\"\\n\"),\n    chat_id: $item(0).$json.chat_id\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        -192
+      ],
+      "id": "0767b53a-de01-4763-b442-0d3ed6539b7e",
+      "name": "Fetching user info"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "disable_notification": true
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        384,
+        -192
+      ],
+      "id": "e13c6348-41c8-4508-8039-5ac7120ad529",
+      "name": "Send a text message1",
+      "webhookId": "24b18b09-e47d-4943-8b9d-7f8185d8210e",
+      "credentials": {
+        "telegramApi": {
+          "id": "9QVLQ0sPyA9knR1Z",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "delete",
+        "documentId": {
+          "__rl": true,
+          "value": "1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ",
+          "mode": "list",
+          "cachedResultName": "TelegramEventLogging",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 118108558,
+          "mode": "list",
+          "cachedResultName": "Meals",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ/edit#gid=118108558"
+        },
+        "startIndex": "={{ $json.id }}"
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        160,
+        64
+      ],
+      "id": "4bea64f6-ef98-4cff-8fc2-f69dbeadf8a2",
+      "name": "Delete rows or columns from sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6t5GVejpDse5DBc5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ",
+          "mode": "list",
+          "cachedResultName": "TelegramEventLogging",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 118108558,
+          "mode": "list",
+          "cachedResultName": "Meals",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ/edit#gid=118108558"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $json.id }}",
+            "meal_text": "={{ $json.new_text }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "meal_type",
+              "displayName": "meal_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "meal_text",
+              "displayName": "meal_text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        160,
+        256
+      ],
+      "id": "8b7f118f-97b5-4d54-9f21-246f60ea306f",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6t5GVejpDse5DBc5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2df8093e-dd60-4f54-a39f-0b2911cbbc28",
+              "name": "id",
+              "value": "={{$json.message.text.split(\" \")[1]}}",
+              "type": "string"
+            },
+            {
+              "id": "6e1470a9-cdc9-43b7-89d2-c99ad6928b44",
+              "name": "new_text",
+              "value": "={{$json.message.text.split(\" \").slice(2).join(\" \")}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -64,
+        256
+      ],
+      "id": "8507bae2-8b7b-40a0-8f9f-0681af45494b",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2df8093e-dd60-4f54-a39f-0b2911cbbc28",
+              "name": "id",
+              "value": "={{$json.message.text.split(\" \")[1]}}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -64,
+        64
+      ],
+      "id": "eceb070c-fe81-425f-a77e-db85d6be6121",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = items;\n\n// Get last ID (assuming column name is \"id\")\nlet lastId = 0;\n\nif (rows.length > 0) {\n  lastId = parseInt(rows[rows.length - 1].json.id || 0);\n}\n\nreturn [{\n  json: {\n    id: lastId + 1\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        608,
+        -464
+      ],
+      "id": "050acc57-16d7-48cd-9864-8bcf3ba31e4e",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ",
+          "mode": "list",
+          "cachedResultName": "TelegramEventLogging",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 118108558,
+          "mode": "list",
+          "cachedResultName": "Meals",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1DKow4WoLgfUJIdBxKx94XJ1Z7t1Qr9BRsKkg-igquvQ/edit#gid=118108558"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        384,
+        -464
+      ],
+      "id": "4b42ad77-6000-4a2f-b763-98de86af1672",
+      "name": "Reading Rows",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "6t5GVejpDse5DBc5",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "=Record Updated",
+        "additionalFields": {
+          "disable_notification": true
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        352,
+        256
+      ],
+      "id": "febfbab1-e5d6-4a9e-a825-7b7a606116b9",
+      "name": "Send a text message2",
+      "webhookId": "24b18b09-e47d-4943-8b9d-7f8185d8210e",
+      "credentials": {
+        "telegramApi": {
+          "id": "9QVLQ0sPyA9knR1Z",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "text": "=Record Deleted",
+        "additionalFields": {
+          "disable_notification": true
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        368,
+        64
+      ],
+      "id": "ada7f076-2bc3-4fc1-b62b-6b28f1efca2d",
+      "name": "Send a text message3",
+      "webhookId": "24b18b09-e47d-4943-8b9d-7f8185d8210e",
+      "credentials": {
+        "telegramApi": {
+          "id": "9QVLQ0sPyA9knR1Z",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "##WHAT WEARE BUILDING\n\n**A Telegram Health Chatbot that lets users:\n\n✅ Log meals\n✅ View daily logs\n✅ Edit meals\n✅ Delete meals**",
+        "height": 1088,
+        "width": 1040
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -1232,
+        -640
+      ],
+      "id": "a49ccade-6a17-4a36-94fb-5f0fee3357e6",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Edit",
+        "width": 1344
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        224
+      ],
+      "id": "75221df3-5a5c-4f7f-8edc-db1c596a7302",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Log reocrds",
+        "height": 192,
+        "width": 1344
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        -512
+      ],
+      "id": "b883e803-2512-40b3-9dad-c7f431dc819d",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Delete reocrds",
+        "height": 192,
+        "width": 1344
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        0
+      ],
+      "id": "670e7f5b-69eb-47f7-bf43-d2fac9865bf2",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "content": "## View Records",
+        "height": 192,
+        "width": 1344
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -112,
+        -240
+      ],
+      "id": "86453777-4c37-4280-ad49-5d7971091c17",
+      "name": "Sticky Note4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Setup Fields to store",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get details",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Setup Fields to store": {
+      "main": [
+        [
+          {
+            "node": "Spiliting out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Spiliting out": {
+      "main": [
+        [
+          {
+            "node": "Reading Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Storing Data": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get details": {
+      "main": [
+        [
+          {
+            "node": "Fetching user info",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetching user info": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Delete rows or columns from sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a text message": {
+      "main": [
+        []
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Storing Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reading Rows": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a text message2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Delete rows or columns from sheet": {
+      "main": [
+        [
+          {
+            "node": "Send a text message3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "2f14b386-6514-42c9-9043-025516dedc4c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "314e38bebfc6c89b677cc85b6350e92ca8e8a15233e00843f74b9a55466bc877"
+  },
+  "id": "5KXjVpYfRlRQjwh6",
+  "tags": []
+}
